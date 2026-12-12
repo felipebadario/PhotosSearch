@@ -1,5 +1,7 @@
 import { CoverForm } from "@/components/settings/CoverForm";
 import { getCover } from "@/lib/server/repos/covers";
+import { getBrand } from "@/lib/server/repos/pages";
+import { BrandForm } from "@/components/settings/BrandForm";
 import { db } from "@/lib/server/db";
 import type { Metadata } from "next";
 import { Card } from "@/components/ui/Card";
@@ -13,7 +15,7 @@ export const metadata: Metadata = { title: "Organização" };
 export default async function OrganizacaoPage() {
   const ctx = await requireAdmin();
   const canUpdate = can(ctx.role, { organization: ["update"] });
-  const cover = canUpdate ? await getCover(db, ctx.organizationId, null) : null;
+  const [cover, brand] = canUpdate ? await Promise.all([getCover(db, ctx.organizationId, null), getBrand(db, ctx.organizationId)]) : [null, null];
   return (
     <div className="grid max-w-2xl gap-6">
       <Card className="p-6">
@@ -24,6 +26,18 @@ export default async function OrganizacaoPage() {
           disabled={!canUpdate}
         />
       </Card>
+      {canUpdate && (
+        <BrandForm
+          initial={{
+            logo: brand?.logo ?? null,
+            tagline: brand?.tagline ?? "",
+            instagram: brand?.instagram ?? "",
+            whatsapp: brand?.whatsapp ?? "",
+            website: brand?.website ?? "",
+            email: brand?.email ?? "",
+          }}
+        />
+      )}
       {canUpdate && <CoverForm image={cover} />}
       <Card className="p-6">
         <h2 className="font-semibold text-nf-text">Sua conta</h2>

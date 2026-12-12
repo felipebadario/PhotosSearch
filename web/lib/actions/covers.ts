@@ -19,7 +19,7 @@ export async function updateCoverAction(collectionId: string | null, _prev: { me
       const original = sharp(await file.arrayBuffer(), { limitInputPixels: 50_000_000 });
       const { format } = await original.metadata();
       if (!["jpeg", "png", "webp"].includes(format)) return { message: "Use uma imagem JPG, PNG ou WebP." };
-      const jpeg = await original.rotate().resize(1440, 480, { fit: "cover" }).flatten({ background: "#fff" }).jpeg({ quality: 82 }).toBuffer();
+      const jpeg = await original.rotate().resize(1600, 1200, { fit: "inside", withoutEnlargement: true }).flatten({ background: "#fff" }).jpeg({ quality: 78, mozjpeg: true }).toBuffer();
       image = "data:image/jpeg;base64," + jpeg.toString("base64");
     } catch {
       return { message: "Não foi possível ler a imagem. Escolha outra foto." };

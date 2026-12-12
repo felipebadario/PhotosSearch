@@ -1,5 +1,7 @@
 import { CoverForm } from "@/components/settings/CoverForm";
 import { getCover } from "@/lib/server/repos/covers";
+import { getCollectionPageRow, pageView } from "@/lib/server/repos/pages";
+import { PageForm } from "@/components/collections/PageForm";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -55,14 +57,16 @@ export default async function AcervoPage({ params, searchParams }: PageProps<"/a
   const filter = albumParam === "sem" ? "none" : currentAlbum?.id ?? null;
   const shown = Math.min(Math.max(Number(mostrar) || 120, 120), 2000);
   const showDrive = canUpload && driveConfigured();
-  const [photos, total, usage, indexing, cover, drives] = await Promise.all([
+  const [photos, total, usage, indexing, cover, drives, pageRow] = await Promise.all([
     listCollectionPhotos(db, ctx, c.id, { albumId: filter, limit: shown + 1 }),
     countCollectionPhotos(db, ctx, c.id),
     getUsage(db, ctx),
     getIndexingStats(db, ctx, c.id),
-    canEdit && c.kind === "event" ? getCover(db, ctx.organizationId, c.id) : null,
+    canEdit ? getCover(db, ctx.organizationId, c.id) : null,
     showDrive ? listDriveSources(db, ctx, c.id) : Promise.resolve([]),
+    getCollectionPageRow(db, ctx.organizationId, c.id),
   ]);
+  const page = pageView(pageRow);
   const hasMore = photos.length > shown;
   const base = `/acervos/${c.id}`;
   const albumHref = (id: string | null) => (id ? `${base}?album=${id}` : base);
@@ -118,7 +122,23 @@ export default async function AcervoPage({ params, searchParams }: PageProps<"/a
         shared={c.visibility === "link"}
         closed={c.kind === "event" && c.publicUntil != null && c.publicUntil < new Date()}
         canEdit={canEdit}
+        galleryEnabled={page.galleryEnabled}
       />
+
+      {canEdit && (
+        <section aria-labelledby="pagina" className="max-w-2xl space-y-4">
+          <div>
+            <h2 id="pagina" className="text-lg font-semibold text-nf-text">Página {c.kind === "event" ? "do evento" : "do acervo"}</h2>
+            <p className="mt-1 text-sm text-nf-muted">É o que seu cliente e os convidados veem ao abrir o link ou o QR Code.</p>
+          </div>
+          <CoverForm image={cover} collectionId={c.id} />
+          <PageForm
+            collectionId={c.id}
+            isEvent={c.kind === "event"}
+            initial={{ welcome: page.welcome ?? "", location: page.location ?? "", accent: page.accent, galleryEnabled: page.galleryEnabled }}
+          />
+        </section>
+      )}
 
       <IndexingStatus collectionId={c.id} stats={indexing} workerReady={workerConfigured()} canRetry={canUpload} />
 
@@ -203,7 +223,6 @@ export default async function AcervoPage({ params, searchParams }: PageProps<"/a
       {canEdit && (
         <section aria-labelledby="ajustes" className="max-w-2xl">
           <h2 id="ajustes" className="mb-4 text-lg font-semibold text-nf-text">Ajustes</h2>
-          {c.kind === "event" && <div className="mb-4"><CoverForm image={cover} collectionId={c.id} /></div>}
           <CollectionForm
             action={updateCollectionAction}
             submitLabel="Salvar alterações"

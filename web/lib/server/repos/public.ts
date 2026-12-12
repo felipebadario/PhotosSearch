@@ -20,6 +20,8 @@ export type PublicCollection = {
   kind: Collection["kind"];
   allowDownload: boolean;
   matchThreshold: number;
+  startsAt: Date | null;
+  endsAt: Date | null;
   /** open: fotos visíveis. closed: evento passou do prazo de disponibilidade. */
   state: "open" | "closed";
 };
@@ -47,6 +49,8 @@ export async function getPublicCollection(db: Db, orgSlug: string, collectionSlu
     kind: row.c.kind,
     allowDownload: row.c.allowDownload,
     matchThreshold: row.c.matchThreshold,
+    startsAt: row.c.startsAt,
+    endsAt: row.c.endsAt,
     state: closed ? "closed" : "open",
   };
 }

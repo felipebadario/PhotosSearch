@@ -9,11 +9,11 @@ export function CoverForm({ image, collectionId = null }: { image: string | null
   const [state, action, pending] = useActionState(updateCoverAction.bind(null, collectionId), { message: "" });
   return (
     <section className="space-y-3 rounded-nf border border-nf-line bg-nf-surface p-5">
-      <h2 className="font-semibold text-nf-text">{collectionId ? "Capa do evento" : "Capa da organização"}</h2>
+      <h2 className="font-semibold text-nf-text">{collectionId ? "Capa" : "Capa da organização"}</h2>
       <p className="text-sm text-nf-muted">{collectionId
-        ? "Aparece no topo da galeria pública deste evento."
-        : "Aparece nas galerias públicas que não têm capa própria."}</p>
-      {image && <Image unoptimized src={image} alt="Capa atual" width={1440} height={480} className="w-full rounded-nf" />}
+        ? "Aparece grande no topo da página, com o nome por cima. Fotos na horizontal ficam melhor."
+        : "Aparece nas páginas de acervos e eventos que não têm capa própria."}</p>
+      {image && <Image unoptimized src={image} alt="Capa atual" width={1440} height={480} className="h-auto max-h-72 w-full rounded-nf object-cover" />}
       <form action={action} className="space-y-3">
         <label className="block text-sm">
           Escolher foto (JPG, PNG ou WebP, até 4 MB)
