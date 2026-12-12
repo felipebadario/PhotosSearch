@@ -2,6 +2,7 @@ import { CoverForm } from "@/components/settings/CoverForm";
 import { getCover } from "@/lib/server/repos/covers";
 import { getBrand } from "@/lib/server/repos/pages";
 import { BrandForm } from "@/components/settings/BrandForm";
+import { publicOrgAddress } from "@/lib/subdomain";
 import { db } from "@/lib/server/db";
 import type { Metadata } from "next";
 import { Card } from "@/components/ui/Card";
@@ -22,7 +23,7 @@ export default async function OrganizacaoPage() {
         <h2 className="mb-4 font-semibold text-nf-text">Organização</h2>
         <OrganizationForm
           name={ctx.organization.name}
-          slug={ctx.organization.slug}
+          address={publicOrgAddress(ctx.organization.slug)}
           disabled={!canUpdate}
         />
       </Card>

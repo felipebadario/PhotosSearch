@@ -159,3 +159,13 @@ export async function setCollectionSharing(db: Db, ctx: TenantContext, collectio
     target: collectionId,
   });
 }
+
+/** Organização pela URL pública (subdomínio ou /identificador), para a página da marca. */
+export async function getPublicOrganization(db: Db, orgSlug: string) {
+  const [row] = await db
+    .select({ id: organization.id, name: organization.name, slug: organization.slug })
+    .from(organization)
+    .where(eq(organization.slug, orgSlug))
+    .limit(1);
+  return row ?? null;
+}

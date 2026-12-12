@@ -6,6 +6,7 @@ import { redirect } from "next/navigation";
 import { auth } from "@/lib/server/auth";
 import { getSession } from "@/lib/server/session";
 import { slugify } from "@/lib/server/repos/collections";
+import { isReservedSlug } from "@/lib/subdomain";
 
 export type FormState = { error?: string; values?: Record<string, string> };
 
@@ -33,6 +34,7 @@ async function availableOrgSlug(name: string) {
   const base = slugify(name);
   for (let i = 1; i < 50; i++) {
     const slug = i === 1 ? base : `${base}-${i}`;
+    if (isReservedSlug(slug)) continue; // vira subdomínio: não pode colidir com www, manager, rotas do app...
     const taken = await auth.api.checkOrganizationSlug({ body: { slug } }).then(() => false, () => true);
     if (!taken) return slug;
   }

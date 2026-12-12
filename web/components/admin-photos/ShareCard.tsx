@@ -5,10 +5,12 @@ import { SubmitButton } from "@/components/auth/SubmitButton";
 import { Badge } from "@/components/ui/Badge";
 import { buttonClasses } from "@/components/ui/Button";
 import { setSharingAction } from "@/lib/actions/sharing";
+import { isReservedSlug, publicOrgUrl, subdomainsEnabled } from "@/lib/subdomain";
 import { CopyLinkButton } from "./CopyLinkButton";
 
-/** Endereço público do acervo neste deploy (em produção, nossafoto.app). */
+/** Endereço público do acervo: no subdomínio do assinante, se ligado; senão, neste deploy. */
 async function publicUrl(orgSlug: string, collectionSlug: string) {
+  if (subdomainsEnabled() && !isReservedSlug(orgSlug)) return publicOrgUrl(orgSlug, collectionSlug);
   const h = await headers();
   const host = h.get("x-forwarded-host") ?? h.get("host") ?? "nossafoto.app";
   const proto = h.get("x-forwarded-proto") ?? (host.startsWith("localhost") ? "http" : "https");
