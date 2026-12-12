@@ -5,6 +5,7 @@ import { FaceSearch } from "@/components/public/FaceSearch";
 import { EventLayout } from "@/components/public/EventLayout";
 import { plural } from "@/lib/format";
 import { db } from "@/lib/server/db";
+import { publicBase } from "@/lib/server/public-base";
 import { loadEventPage } from "@/lib/server/event-page";
 import { countPublicPhotos, searchReadiness } from "@/lib/server/repos/public";
 import { workerConfigured } from "@/lib/server/worker";
@@ -25,7 +26,7 @@ export default async function PublicCollectionPage({ params }: PageProps<"/[hand
   const data = await loadEventPage(handle, album);
   if (!data) notFound();
   const { c } = data;
-  const base = `/${c.organizationSlug}/${c.slug}`;
+  const base = `${await publicBase(c.organizationSlug)}/${c.slug}`;
 
   if (c.state === "closed") {
     return (

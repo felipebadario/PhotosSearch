@@ -8,6 +8,7 @@ import { PhotoGrid } from "@/components/photos/PhotoGrid";
 import { cn } from "@/lib/cn";
 import { formatNumber, plural } from "@/lib/format";
 import { db } from "@/lib/server/db";
+import { publicBase } from "@/lib/server/public-base";
 import { hasGalleryAccess, loadEventPage } from "@/lib/server/event-page";
 import { createPhotoToken } from "@/lib/server/public-photo-token";
 import { countPublicPhotos, listPublicAlbums, listPublicPhotos } from "@/lib/server/repos/public";
@@ -31,7 +32,7 @@ export default async function GalleryPage({ params, searchParams }: PageProps<"/
   const data = await loadEventPage(handle, album);
   if (!data || !data.page.galleryEnabled) notFound();
   const { c } = data;
-  const base = `/${c.organizationSlug}/${c.slug}`;
+  const base = `${await publicBase(c.organizationSlug)}/${c.slug}`;
   const back = (
     <Link href={base} className="mb-6 inline-flex items-center gap-1.5 text-sm text-nf-muted hover:text-nf-text">
       <ArrowLeft size={15} aria-hidden /> Página do evento

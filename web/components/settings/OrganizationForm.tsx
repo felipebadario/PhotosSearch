@@ -7,7 +7,7 @@ import { Field, Input } from "@/components/ui/Input";
 import { FormError } from "@/components/auth/FormError";
 import { SubmitButton } from "@/components/auth/SubmitButton";
 
-export function OrganizationForm({ name, slug, disabled }: { name: string; slug: string; disabled: boolean }) {
+export function OrganizationForm({ name, address, disabled }: { name: string; address: string; disabled: boolean }) {
   const [state, action] = useActionState<OrgFormState, FormData>(updateOrganizationAction, {});
   return (
     <form action={action} className="space-y-4">
@@ -20,8 +20,8 @@ export function OrganizationForm({ name, slug, disabled }: { name: string; slug:
       <Field label="Nome da organização">
         {(p) => <Input {...p} name="name" required defaultValue={name} disabled={disabled} />}
       </Field>
-      <Field label="Endereço público" hint="Usado nos links dos acervos. Mudanças de endereço chegam depois.">
-        {(p) => <Input {...p} value={`nossafoto.app/${slug}`} disabled readOnly />}
+      <Field label="Endereço público" hint="Usado nos links e QR Codes dos acervos. Mudanças de endereço chegam depois.">
+        {(p) => <Input {...p} value={address} disabled readOnly />}
       </Field>
       {!disabled && <SubmitButton pendingLabel="Salvando...">Salvar</SubmitButton>}
     </form>

@@ -25,13 +25,14 @@ export function accentStyle(key: string): CSSProperties {
   } as CSSProperties;
 }
 
-function BrandMark({ data, size = 40 }: { data: EventPageData; size?: number }) {
-  const { brand, c } = data;
+type Brand = EventPageData["brand"];
+
+export function BrandMark({ name, brand, size = 40 }: { name: string; brand: Brand; size?: number }) {
   if (brand?.logo) {
     // eslint-disable-next-line @next/next/no-img-element
-    return <img src={brand.logo} alt={c.organizationName} style={{ height: size, maxWidth: size * 4 }} className="w-auto object-contain" />;
+    return <img src={brand.logo} alt={name} style={{ height: size, maxWidth: size * 4 }} className="w-auto object-contain" />;
   }
-  return <Avatar name={c.organizationName} size={size} />;
+  return <Avatar name={name} size={size} />;
 }
 
 /**
@@ -62,7 +63,7 @@ export function EventLayout({ data, base, children, compactHero = false }: { dat
           )}
           <div className="relative mx-auto flex w-full max-w-5xl items-center justify-between gap-3 px-4 pt-4 sm:px-6">
             <Link href={base} className={`flex items-center gap-2.5 rounded-nf px-2 py-1.5 ${cover ? "bg-white/90 backdrop-blur" : ""}`}>
-              <BrandMark data={data} size={32} />
+              <BrandMark name={c.organizationName} brand={brand} size={32} />
               {!brand?.logo && <span className="text-sm font-medium text-nf-text">{c.organizationName}</span>}
             </Link>
             {open && page.galleryEnabled && !compactHero && (
@@ -93,7 +94,7 @@ export function EventLayout({ data, base, children, compactHero = false }: { dat
           </p>
         )}
         <main className="mt-8">{children}</main>
-        <PhotographerCard data={data} />
+        <PhotographerCard name={c.organizationName} brand={brand} contextName={c.name} />
       </div>
 
       <footer className="flex items-center justify-center gap-2 pb-8 text-xs text-nf-subtle">
@@ -103,10 +104,9 @@ export function EventLayout({ data, base, children, compactHero = false }: { dat
   );
 }
 
-function PhotographerCard({ data }: { data: EventPageData }) {
-  const { brand, c } = data;
+export function PhotographerCard({ name, brand, contextName, label = "Fotos por" }: { name: string; brand: Brand; contextName?: string; label?: string }) {
   const links = [
-    brand?.whatsapp && { href: whatsappLink(brand.whatsapp, `Olá! Vi as fotos de ${c.name}.`), label: "WhatsApp", icon: <MessageCircle size={15} aria-hidden /> },
+    brand?.whatsapp && { href: whatsappLink(brand.whatsapp, contextName ? `Olá! Vi as fotos de ${contextName}.` : "Olá! Vim pela sua página no NossaFoto."), label: "WhatsApp", icon: <MessageCircle size={15} aria-hidden /> },
     brand?.instagram && { href: `https://instagram.com/${brand.instagram}`, label: `@${brand.instagram}`, icon: <AtSign size={15} aria-hidden /> },
     brand?.website && { href: brand.website, label: websiteLabel(brand.website), icon: <Globe size={15} aria-hidden /> },
     brand?.email && { href: `mailto:${brand.email}`, label: "E-mail", icon: <Mail size={15} aria-hidden /> },
@@ -114,9 +114,9 @@ function PhotographerCard({ data }: { data: EventPageData }) {
 
   return (
     <section aria-label="Quem fotografou" className="mx-auto mt-12 max-w-2xl rounded-nf-lg border border-nf-line bg-nf-surface p-5 text-center sm:p-6">
-      <div className="flex justify-center"><BrandMark data={data} size={48} /></div>
-      <p className="mt-3 text-xs font-medium uppercase tracking-wide text-[var(--color-nf-accent-ink)]">Fotos por</p>
-      <p className="text-lg font-semibold text-nf-text">{c.organizationName}</p>
+      <div className="flex justify-center"><BrandMark name={name} brand={brand} size={48} /></div>
+      <p className="mt-3 text-xs font-medium uppercase tracking-wide text-[var(--color-nf-accent-ink)]">{label}</p>
+      <p className="text-lg font-semibold text-nf-text">{name}</p>
       {brand?.tagline && <p className="mt-1 text-sm text-nf-muted">{brand.tagline}</p>}
       {links.length > 0 && (
         <div className="mt-4 flex flex-wrap justify-center gap-2">
