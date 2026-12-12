@@ -49,6 +49,34 @@ export const covers = pgTable(
   (t) => [unique("covers_target").on(t.organizationId, t.collectionId).nullsNotDistinct()],
 );
 
+/** Marca do fotógrafo (ou da organização), mostrada nas páginas públicas dos eventos. */
+export const brandProfiles = pgTable("brand_profiles", {
+  organizationId: text("organization_id").primaryKey().references(() => organization.id, { onDelete: "cascade" }),
+  logo: text("logo"), // PNG já reduzido, em data URL
+  tagline: text("tagline"),
+  instagram: text("instagram"), // só o usuário, sem @
+  whatsapp: text("whatsapp"), // só dígitos, com DDI
+  website: text("website"), // URL https completa
+  email: text("email"),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
+/** Personalização da página pública de um acervo ou evento. */
+export const collectionPages = pgTable(
+  "collection_pages",
+  {
+    collectionId: text("collection_id").primaryKey().references(() => collections.id, { onDelete: "cascade" }),
+    organizationId: text("organization_id").notNull().references(() => organization.id, { onDelete: "cascade" }),
+    welcome: text("welcome"),
+    location: text("location"),
+    accent: text("accent").notNull().default("indigo"),
+    /** Galeria completa para o contratante: scrypt$sal$hash. Nulo = desligada. */
+    galleryPassword: text("gallery_password"),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("collection_pages_org_idx").on(t.organizationId)],
+);
+
 export const albums = pgTable(
   "albums",
   {
@@ -216,6 +244,8 @@ export const searchLogs = pgTable(
 
 export type Collection = typeof collections.$inferSelect;
 export type Album = typeof albums.$inferSelect;
+export type BrandProfile = typeof brandProfiles.$inferSelect;
+export type CollectionPage = typeof collectionPages.$inferSelect;
 export type Photo = typeof photos.$inferSelect;
 export type Plan = typeof plans.$inferSelect;
 export type DriveSource = typeof driveSources.$inferSelect;

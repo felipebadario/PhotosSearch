@@ -2,7 +2,7 @@ import { and, eq, isNull } from "drizzle-orm";
 import type { Db } from "../db/index.ts";
 import { covers } from "../db/schema/index.ts";
 import { can } from "../permissions.ts";
-import { ForbiddenError, NotFoundError, type TenantContext } from "../tenant-types.ts";
+import { ForbiddenError, type TenantContext } from "../tenant-types.ts";
 import { getCollection } from "./collections.ts";
 
 function target(organizationId: string, collectionId: string | null) {
@@ -21,8 +21,7 @@ export async function saveCover(db: Db, ctx: TenantContext, collectionId: string
     if (!can(ctx.role, { organization: ["update"] })) throw new ForbiddenError();
   } else {
     if (!can(ctx.role, { collection: ["update"] })) throw new ForbiddenError();
-    const collection = await getCollection(db, ctx, collectionId);
-    if (collection.kind !== "event") throw new NotFoundError("Evento não encontrado.");
+    await getCollection(db, ctx, collectionId); // confirma que o acervo é desta organização
   }
   if (image === null) {
     await db.delete(covers).where(target(ctx.organizationId, collectionId));

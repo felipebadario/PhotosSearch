@@ -43,6 +43,13 @@
       "when": 1794593951273,
       "tag": "0005_leads",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1797103143180,
+      "tag": "0006_pagina_do_evento",
+      "breakpoints": true
     }
   ]
 }

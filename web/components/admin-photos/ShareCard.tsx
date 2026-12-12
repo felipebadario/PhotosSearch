@@ -22,6 +22,7 @@ export async function ShareCard({
   shared,
   closed,
   canEdit,
+  galleryEnabled = false,
 }: {
   collectionId: string;
   collectionSlug: string;
@@ -29,6 +30,7 @@ export async function ShareCard({
   shared: boolean;
   closed: boolean;
   canEdit: boolean;
+  galleryEnabled?: boolean;
 }) {
   const url = await publicUrl(orgSlug, collectionSlug);
   const qr = shared ? await QRCode.toDataURL(url, { width: 640, margin: 2, errorCorrectionLevel: "M", color: { dark: "#16171a", light: "#ffffff" } }) : null;
@@ -64,7 +66,9 @@ export async function ShareCard({
             <p className="text-sm text-nf-muted">
               {closed
                 ? "O evento passou do prazo de disponibilidade: quem abrir o link vê o aviso de encerrado, sem fotos."
-                : "Quem abrir este link ou apontar a câmera para o QR Code tira uma selfie e vê só as fotos em que aparece. A galeria completa fica só com a sua equipe."}
+                : galleryEnabled
+                  ? "Quem abrir este link ou apontar a câmera para o QR Code tira uma selfie e vê só as fotos em que aparece. A galeria completa abre só com a senha que você definiu."
+                  : "Quem abrir este link ou apontar a câmera para o QR Code tira uma selfie e vê só as fotos em que aparece. A galeria completa fica só com a sua equipe."}
             </p>
             <p className="flex items-center gap-2 break-all rounded-nf bg-nf-sunken px-3 py-2.5 text-sm text-nf-text">
               <Link2 size={15} className="shrink-0 text-nf-muted" aria-hidden />
